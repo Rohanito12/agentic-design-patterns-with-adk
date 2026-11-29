@@ -36,12 +36,32 @@ func main() {
 		OutputKey:   "specifications", // saves output to session state["specifications"]
 	})
 
+	finalOutput := &genai.Schema{
+		Type:        genai.TypeObject,
+		Description: "Schema for a technical specification.",
+		Properties: map[string]*genai.Schema{
+			"cpu": {
+				Type:        genai.TypeString,
+				Description: "CPU from a technical specification.",
+			},
+			"memory": {
+				Type:        genai.TypeString,
+				Description: "Amount RAM mentioned in a technical specification.",
+			},
+			"storage": {
+				Type:        genai.TypeString,
+				Description: "Amount of storage described in a technical specification.",
+			},
+		},
+	}
+
 	transformAgent, err := llmagent.New(llmagent.Config{
-		Name:        "json_transformer",
-		Model:       m,
-		Description: "Transforms specifications into JSON.",
-		Instruction: "Transforms the following specifications into a JSON object with 'cpu', 'memory', and 'storage' as keys: \n\n{specifications}",
-		OutputKey:   "final_json",
+		Name:         "json_transformer",
+		Model:        m,
+		Description:  "Transforms specifications into JSON.",
+		Instruction:  "Transforms the following specifications into a JSON object with 'cpu', 'memory', and 'storage' as keys: \n\n{specifications}",
+		OutputKey:    "final_json",
+		OutputSchema: finalOutput,
 	})
 
 	chainAgent, err := sequentialagent.New(sequentialagent.Config{
@@ -58,6 +78,7 @@ func main() {
 	}
 
 	inputText := "The new laptop model features a 3.5GHz octa-core processor, 16B of RAM, and a 1TB NVMe SSD."
+	//inputText := "skibidi 12T, for a bobidi 2hz with the dissipi hubbiti wibbly 1T."
 	msg := genai.NewContentFromText(inputText, genai.RoleUser)
 
 	for event, err := range r.Run(ctx, "user-1", "session-1", msg, agent.RunConfig{}) {
