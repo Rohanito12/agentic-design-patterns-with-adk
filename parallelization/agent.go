@@ -11,8 +11,8 @@ import (
 	"google.golang.org/adk/v2/agent/workflowagents/parallelagent"
 	"google.golang.org/adk/v2/agent/workflowagents/sequentialagent"
 	"google.golang.org/adk/v2/tool"
-	"google.golang.org/adk/v2/tool/geminitool"
-	"google.golang.org/adk/v2/tool/functiontool"
+	//"google.golang.org/adk/v2/tool/geminitool"
+	//"google.golang.org/adk/v2/tool/functiontool"
 
 	// "google.golang.org/adk/v2/cmd/launcher"
 	// "google.golang.org/adk/v2/cmd/launcher/full"
@@ -33,6 +33,12 @@ func main() {
 		log.Fatalf("failed to create model: %v", err)
 	}
 
+	// Search tool instance for all researchers.
+	searchTool, err := newTavilySearchTool(os.Getenv("TAVILY_API_KEY"))
+	if err != nil {
+		log.Fatalf("failed to create search tool: %v", err)
+	}
+
 	//------------- Define Researcher Sub-Agents (to run in parallel)---------------
 
 	// Researcher 1: Renewable Energy
@@ -41,7 +47,7 @@ func main() {
 		Model:       model,
 		Description: "Researches renewable energy sources.",
 		Instruction: "You are an AI Research Assistant specializing in energy. Research the latest advancements in 'renewable energy sources'. Use the Google Search tool provided. Summarize your key findings concisely (1-2 sentences). Output *only* the summary.",
-		Tools:       []tool.Tool{geminitool.GoogleSearch{}},
+		Tools:       []tool.Tool{searchTool},
 		OutputKey:   "renewable_energy_result",
 	})
 
@@ -55,7 +61,7 @@ func main() {
 		Model:       model,
 		Description: "Researches electric vehicles technology.",
 		Instruction: "You are an AI Research Assistant specializing in transportation. Research the latest developments in 'electric vehicle technology'. Use the Google Search tool provided. Summarize your key findings concisely (1-2 sentences). Output *only* the summary.",
-		Tools:       []tool.Tool{geminitool.GoogleSearch{}},
+		Tools:       []tool.Tool{searchTool},
 		OutputKey:   "ev_technology_result",
 	})
 
@@ -69,7 +75,7 @@ func main() {
 		Model:       model,
 		Description: "Researches carbon capture methods.",
 		Instruction: "You are an AI Research Assistant specializing in climate solutions. Research the current state of 'carbon capture methods'. Use the Google Search tool provided. Summarize your key findings concisely (1-2 sentences). Output *only* the summary.",
-		Tools:       []tool.Tool{geminitool.GoogleSearch{}},
+		Tools:       []tool.Tool{searchTool},
 		OutputKey:   "carbon_capture_result",
 	})
 
