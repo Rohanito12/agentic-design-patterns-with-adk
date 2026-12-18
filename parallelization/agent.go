@@ -26,12 +26,14 @@ import (
 func main() {
 	ctx := context.Background()
 	_ = godotenv.Load("../.env")
-	model, err := gemini.NewModel(ctx, "gemini-3.5-flash-lite", &genai.ClientConfig{
+	rawModel, err := gemini.NewModel(ctx, "gemini-3.5-flash-lite", &genai.ClientConfig{
 		APIKey: os.Getenv("GOOGLE_API_KEY"),
 	})
 	if err != nil {
 		log.Fatalf("failed to create model: %v", err)
 	}
+
+	model := newThrottledModel(rawModel, 10, 3)
 
 	// Search tool instance for all researchers.
 	searchTool, err := newTavilySearchTool(os.Getenv("TAVILY_API_KEY"))
@@ -46,7 +48,7 @@ func main() {
 		Name:        "RenewableEnergyResearcher",
 		Model:       model,
 		Description: "Researches renewable energy sources.",
-		Instruction: "You are an AI Research Assistant specializing in energy. Research the latest advancements in 'renewable energy sources'. Use the Google Search tool provided. Summarize your key findings concisely (1-2 sentences). Output *only* the summary.",
+		Instruction: "You are an AI Research Assistant specializing in energy. Research the latest advancements in 'renewable energy sources'. Use the web_search tool provided. Summarize your key findings concisely (1-2 sentences). Output *only* the summary.",
 		Tools:       []tool.Tool{searchTool},
 		OutputKey:   "renewable_energy_result",
 	})
@@ -60,7 +62,7 @@ func main() {
 		Name:        "EVResearcher",
 		Model:       model,
 		Description: "Researches electric vehicles technology.",
-		Instruction: "You are an AI Research Assistant specializing in transportation. Research the latest developments in 'electric vehicle technology'. Use the Google Search tool provided. Summarize your key findings concisely (1-2 sentences). Output *only* the summary.",
+		Instruction: "You are an AI Research Assistant specializing in transportation. Research the latest developments in 'electric vehicle technology'. Use the web_search tool provided. Summarize your key findings concisely (1-2 sentences). Output *only* the summary.",
 		Tools:       []tool.Tool{searchTool},
 		OutputKey:   "ev_technology_result",
 	})
@@ -74,7 +76,7 @@ func main() {
 		Name:        "CarbonCaptureResearcher",
 		Model:       model,
 		Description: "Researches carbon capture methods.",
-		Instruction: "You are an AI Research Assistant specializing in climate solutions. Research the current state of 'carbon capture methods'. Use the Google Search tool provided. Summarize your key findings concisely (1-2 sentences). Output *only* the summary.",
+		Instruction: "You are an AI Research Assistant specializing in climate solutions. Research the current state of 'carbon capture methods'. Use the web_search tool provided. Summarize your key findings concisely (1-2 sentences). Output *only* the summary.",
 		Tools:       []tool.Tool{searchTool},
 		OutputKey:   "carbon_capture_result",
 	})

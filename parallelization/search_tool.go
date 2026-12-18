@@ -14,14 +14,13 @@ import (
 	"google.golang.org/adk/v2/tool/functiontool"
 )
 
-
 type searchArgs struct {
 	Query string `json:"query"`
 }
 
 type searchItem struct {
-	Title string `json:"title"`
-	URL string `json:"url"`
+	Title   string `json:"title"`
+	URL     string `json:"url"`
 	Content string `json:"content"`
 }
 
@@ -29,20 +28,19 @@ type searchResults struct {
 	Results []searchItem `json:"results"`
 }
 
-
 func newTavilySearchTool(apiKey string) (tool.Tool, error) {
-	if apiKey == ""{
+	if apiKey == "" {
 		return nil, errors.New("TAVILY_API_KEY is empty")
 	}
 
 	// Safe for concurrent use across all parallel sub-agents.
-	client := &http.Client{ Timeout: 15 * time.Second}
+	client := &http.Client{Timeout: 15 * time.Second}
 
 	handler := func(ctx agent.Context, args searchArgs) (searchResults, error) {
 		payload, err := json.Marshal(map[string]any{
-			"query": args.Query,
+			"query":        args.Query,
 			"search_depth": "basic", // should be 1 api credit per call
-			"max_results": 3,
+			"max_results":  3,
 		})
 
 		if err != nil {
@@ -80,7 +78,7 @@ func newTavilySearchTool(apiKey string) (tool.Tool, error) {
 
 	return functiontool.New(
 		functiontool.Config{
-			Name: "web_search",
+			Name:        "web_search",
 			Description: "Search the web for recent information and returns relevant snippets with titles and URL",
 		},
 		handler,

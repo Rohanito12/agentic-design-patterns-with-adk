@@ -41,7 +41,7 @@ func main() {
 //	root = Agent(name="travel_planner", sub_agents=[weather_agent, flight_agent])
 func newCollaborativeTeam(ctx context.Context) (agent.Agent, error) {
 	_ = godotenv.Load("../.env")
-	model, err := gemini.NewModel(ctx, "gemini-3.5-flash-lite", &genai.ClientConfig{ 
+	model, err := gemini.NewModel(ctx, "gemini-3.5-flash-lite", &genai.ClientConfig{
 		APIKey: os.Getenv("GOOGLE_API_KEY"),
 	})
 	if err != nil {
